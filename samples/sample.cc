@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <filesystem>
 #include <iostream>
 #include <string>
@@ -44,20 +43,14 @@ void DocanaSample::printSimilarDocuments(const std::string doc_path) {
 
     std::string doc_text = AozoraTextCleaner::clean(TextFileUtility::read(doc_path));
 
-    std::vector<std::pair<double, std::string>> scores;
     for (const auto& entry : std::filesystem::directory_iterator("doc")) {
         std::string target_path = entry.path().string();
         std::string target_text = AozoraTextCleaner::clean(TextFileUtility::read(target_path));
-        double score = da.calculateSimilarity(doc_text, target_text);
-        scores.emplace_back(score, target_path);
+        da.addDocument(target_path, target_text);
     }
 
-    std::sort(scores.begin(), scores.end(), [](const auto& lhs, const auto& rhs) {
-        return lhs.first > rhs.first;
-    });
-
-    for (const auto& score_path : scores) {
-        std::cout << score_path.second << std::endl;
+    for (const auto& similar_doc : da.findSimilarDocuments(doc_text, 10)) {
+        std::cout << similar_doc.doc_id << std::endl;
     }
 }
 
