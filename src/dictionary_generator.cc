@@ -12,9 +12,8 @@
 #include "docana/noun_extractor.h"
 #include "docana/vector_utility.h"
 
-DictionaryGenerator::DictionaryGenerator(std::string dict_path, std::string corpus_paths_filename,
-                                         const NounExtractorOptions& options)
-    : dict_path_(std::move(dict_path)), corpus_paths_filename_(std::move(corpus_paths_filename)), options_(options) {}
+DictionaryGenerator::DictionaryGenerator(std::string dict_path, std::string corpus_paths_filename)
+    : dict_path_(std::move(dict_path)), corpus_paths_filename_(std::move(corpus_paths_filename)) {}
 
 bool DictionaryGenerator::generate() {
     // コーパスのパスを読み込む
@@ -30,7 +29,7 @@ bool DictionaryGenerator::generate() {
     std::map<std::string, int> dict;
     int corpus_num = 0;
     long long sum_dl = 0;
-    NounExtractor ne(options_);
+    NounExtractor ne;
     for (const auto& corpus_path : corpus_paths) {
         std::string corpus_text = TextFileUtility::read(corpus_path);
         if (corpus_text.empty()) {

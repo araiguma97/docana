@@ -7,8 +7,6 @@
 #include <vector>
 #include <map>
 
-#include "noun_extractor.h"
-
 /**
  * コーパスから辞書を生成・読み込みするクラス。
  */
@@ -17,11 +15,9 @@ public:
     /**
      * @param dict_path             辞書ファイルのパス
      * @param corpus_paths_filename コーパスリストファイルのパス
-     * @param options               名詞抽出のオプション
      */
     explicit DictionaryGenerator(std::string dict_path = "./dict.csv",
-                                 std::string corpus_paths_filename = "./corpus_paths.txt",
-                                 const NounExtractorOptions& options = NounExtractorOptions());
+                                 std::string corpus_paths_filename = "./corpus_paths.txt");
 
     /**
      * 辞書を生成し、ファイルに書き出す
@@ -40,6 +36,5 @@ public:
 private:
     std::string dict_path_;
     std::string corpus_paths_filename_;
-    NounExtractorOptions options_;
 };
 

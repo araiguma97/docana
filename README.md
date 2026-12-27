@@ -87,8 +87,8 @@ sudo cmake --install build
     ```
 
     ```text
-    牧人 信実 王城 濁流 邪智 暴君 磔 刑場 花婿 身代り
-    0.0417838
+    メロス セリヌンティウス 此 太宰 ディオニス 昭和 シラクス 筑摩書房 フィロストラトス ゼウス
+    0.08578
     ```
 
 類似文書検索の例は [samples/sample.cc](samples/sample.cc) を参照。`samples` ディレクトリで `../build/samples/docana_sample` を実行すると試せる。
@@ -120,20 +120,11 @@ sudo cmake --install build
 
 1. `corpus_paths.txt` があるディレクトリで実行すると、辞書ファイル（`dict.csv`）が生成される
 
-### 固有名詞や未知語を含める
+### 抽出される語
 
-既定では、固有名詞（地名・人名など）と、MeCabの辞書にない語（新しい英単語など）は抽出されない。含める場合は `NounExtractorOptions` を指定する。
+一般名詞とサ変名詞に加えて、固有名詞（地名・人名など）と、MeCabの辞書にない語（新しい英単語など）も抽出される。
 
-```cpp
-NounExtractorOptions options;
-options.include_proper_nouns  = true;
-options.include_unknown_words = true;
-
-DictionaryGenerator dg("./dict.csv", "./corpus_paths.txt", options);  // 辞書生成
-NounExtractor noun_extractor(options);                                // 文書の解析
-```
-
-辞書にない語は「珍しい語」とみなされてスコアが高くなるため、辞書も同じ設定で生成し直すこと。
+辞書（`dict.csv`）にない語は「珍しい語」とみなされてスコアが高くなる。固有名詞や未知語を含まない古い辞書を使っている場合は、生成し直すこと。
 
 ## テスト
 

@@ -12,25 +12,16 @@ class Tagger;
 }
 
 /**
- * 名詞抽出のオプション。
- * 辞書の生成時と文書の解析時で、同じ設定を使うこと。
- */
-struct NounExtractorOptions {
-    bool include_proper_nouns  = false;  ///< 固有名詞（地名・人名など）を含める
-    bool include_unknown_words = false;  ///< MeCabの辞書にない語（新しい英単語など）を含める
-};
-
-/**
  * 名詞を抽出するクラス。
+ * 固有名詞（地名・人名など）と、MeCabの辞書にない語（新しい英単語など）も対象とする。
  * MeCabのTaggerを使い回すため、1つのインスタンスを複数スレッドから同時に使わないこと。
  */
 class NounExtractor {
 public:
     /**
-     * @param options 名詞抽出のオプション
      * @throw std::runtime_error MeCabの初期化に失敗した場合
      */
-    explicit NounExtractor(const NounExtractorOptions& options = NounExtractorOptions());
+    NounExtractor();
     ~NounExtractor();
 
     NounExtractor(const NounExtractor&) = delete;
@@ -45,7 +36,6 @@ public:
     std::vector<std::string> extractNoun(const std::string& str);
 
 private:
-    NounExtractorOptions options_;
     std::unique_ptr<MeCab::Tagger> tagger_;
 
     bool isTargetNoun(const std::vector<std::string>& feature_values) const;

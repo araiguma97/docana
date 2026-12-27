@@ -46,8 +46,7 @@ bool containsLetter(const std::string& str) {
 
 }  // namespace
 
-NounExtractor::NounExtractor(const NounExtractorOptions& options)
-    : options_(options), tagger_(MeCab::createTagger("")) {
+NounExtractor::NounExtractor() : tagger_(MeCab::createTagger("")) {
     if (!tagger_) {
         throw std::runtime_error(std::string("Failed to initialize MeCab: ") + MeCab::getTaggerError());
     }
@@ -69,7 +68,7 @@ std::vector<std::string> NounExtractor::extractNoun(const std::string& str) {
         }
         if (feature_values[6] != "*") {
             nouns.push_back(feature_values[6]);
-        } else if (options_.include_unknown_words) {
+        } else {
             // 未知語には原形がないため、表層形を使う
             const std::string surface(node->surface, node->length);
             if (containsLetter(surface)) {
@@ -85,10 +84,6 @@ bool NounExtractor::isTargetNoun(const std::vector<std::string>& feature_values)
     if (feature_values.size() < 7 || feature_values[0] != "名詞") {
         return false;
     }
-    // 未知語（原形が「*」）は、品詞の推定が不確かなため固有名詞でも対象とする。
-    // 実際に含めるかは include_unknown_words で決まる。
     const std::string& subtype = feature_values[1];
-    return subtype == "一般"
-        || subtype == "サ変接続"
-        || (subtype == "固有名詞" && (feature_values[6] == "*" || options_.include_proper_nouns));
+    return subtype == "一般" || subtype == "サ変接続" || subtype == "固有名詞";
 }
