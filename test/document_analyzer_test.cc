@@ -13,7 +13,7 @@ namespace {
 class DocumentAnalyzerTest : public ::testing::TestWithParam<VectorizerType> {
 protected:
     // 「天気」はありふれた語、「銀河」は珍しい語
-    std::map<std::string, int> dict_{
+    std::map<std::string, long long> dict_{
         {"$corpus_num", 100}, {"$sum_dl", 1000}, {"天気", 40}, {"銀河", 1}, {"汽車", 5}};
     NounExtractor ne_;
     DocumentAnalyzer da_{VectorizerFactory::create(GetParam(), dict_, ne_)};
@@ -52,7 +52,7 @@ INSTANTIATE_TEST_SUITE_P(AllVectorizers, DocumentAnalyzerTest,
 
 // 出現数が同じなら、珍しい語が上位になる
 TEST(DocumentAnalyzerRankingTest, RareTermRanksFirst) {
-    const std::map<std::string, int> dict{
+    const std::map<std::string, long long> dict{
         {"$corpus_num", 100}, {"$sum_dl", 1000}, {"天気", 40}, {"銀河", 1}, {"汽車", 5}};
     NounExtractor ne;
     const std::vector<std::string> expected{"銀河", "汽車", "天気"};

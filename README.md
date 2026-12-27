@@ -51,7 +51,7 @@ sudo cmake --install build
 
     int main() {
         // 辞書（./dict.csv）を読み込む
-        std::map<std::string, int> dict;
+        std::map<std::string, long long> dict;
         DictionaryGenerator dg;
         if (!dg.read(&dict)) {
             return 1;

@@ -26,7 +26,7 @@ bool DictionaryGenerator::generate() {
     
     // コーパスを1ファイルずつ読み込み・変換
     std::cout << "Converting corpus to dictionary..." << std::endl;
-    std::map<std::string, int> dict;
+    std::map<std::string, long long> dict;
     int corpus_num = 0;
     long long sum_dl = 0;
     NounExtractor ne;
@@ -45,7 +45,7 @@ bool DictionaryGenerator::generate() {
         corpus_num++;
     }
     dict["$corpus_num"] = corpus_num;
-    dict["$sum_dl"]     = static_cast<int>(sum_dl);
+    dict["$sum_dl"]     = sum_dl;
 
     // 辞書書き出し
     std::cout << "Write dictionary..." << std::endl;
@@ -61,7 +61,7 @@ bool DictionaryGenerator::generate() {
     return true;
 }
 
-bool DictionaryGenerator::read(std::map<std::string, int>* dict) {
+bool DictionaryGenerator::read(std::map<std::string, long long>* dict) {
     if (dict == nullptr) {
         std::cerr << "[ERROR] Dictionary map is NULL." << std::endl;    
         return false;
@@ -79,7 +79,7 @@ bool DictionaryGenerator::read(std::map<std::string, int>* dict) {
         }
         try {
             // 変換に失敗した行の空エントリを作らないよう、先に変換する
-            const int value = std::stoi(dict_values[1]);
+            const long long value = std::stoll(dict_values[1]);
             (*dict)[dict_values[0]] = value;
         } catch (const std::invalid_argument&) {
             std::cerr << "[WARNING] Invalid value in dictionary: " << dict_values[1] << std::endl;

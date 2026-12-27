@@ -18,7 +18,7 @@ public:
 };
 
 void DocanaSample::printTerm(const std::string doc_path) {
-    std::map<std::string, int> dict;
+    std::map<std::string, long long> dict;
     DictionaryGenerator dg;
     dg.read(&dict);
     NounExtractor ne;
@@ -34,7 +34,7 @@ void DocanaSample::printTerm(const std::string doc_path) {
 }
 
 void DocanaSample::printSimilarDocuments(const std::string doc_path) {
-    std::map<std::string, int> dict;
+    std::map<std::string, long long> dict;
     DictionaryGenerator dg;
     dg.read(&dict);
     NounExtractor ne;

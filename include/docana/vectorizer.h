@@ -25,8 +25,8 @@ public:
     std::vector<DocumentElement> vectorize(const std::string& doc_text);
 
 protected:
-    Vectorizer(const std::map<std::string, int>& dict, NounExtractor& noun_extractor);
-    std::map<std::string, int> dict_;
+    Vectorizer(const std::map<std::string, long long>& dict, NounExtractor& noun_extractor);
+    std::map<std::string, long long> dict_;
     NounExtractor& noun_extractor_;
 
     virtual double calculate(const std::string& term, const size_t term_cnt, const size_t total_term_num) = 0;

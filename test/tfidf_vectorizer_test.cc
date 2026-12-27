@@ -21,7 +21,7 @@ public:
 
 class TfidfVectorizerTest : public ::testing::Test {
 protected:
-    std::map<std::string, int> dict_;
+    std::map<std::string, long long> dict_;
     NounExtractor ne_;
 
     void SetUp() override {
@@ -39,7 +39,7 @@ TEST_F(TfidfVectorizerTest, CalculateZeroTotalTermNumReturnsZero) {
 
 // $corpus_num がない辞書では 0.0 を返す
 TEST_F(TfidfVectorizerTest, CalculateMissingCorpusNumReturnsZero) {
-    std::map<std::string, int> dict_no_corpus;
+    std::map<std::string, long long> dict_no_corpus;
     dict_no_corpus["単語"] = 5;
     TestTfidfVectorizer v(dict_no_corpus, ne_);
     EXPECT_DOUBLE_EQ(0.0, v.testCalculate("単語", 1, 10));
@@ -65,7 +65,7 @@ TEST_F(TfidfVectorizerTest, CalculateTermInDict) {
 
 // df == corpus_num のとき IDF は 1.0 (log(1) + 1)
 TEST_F(TfidfVectorizerTest, CalculateFullDfIdf) {
-    std::map<std::string, int> dict;
+    std::map<std::string, long long> dict;
     dict["$corpus_num"] = 5;
     dict["全文書語"]    = 5;  // df == corpus_num
     TestTfidfVectorizer v(dict, ne_);

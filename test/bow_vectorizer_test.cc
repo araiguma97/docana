@@ -20,7 +20,7 @@ public:
 
 class BowVectorizerTest : public ::testing::Test {
 protected:
-    std::map<std::string, int> dict_;
+    std::map<std::string, long long> dict_;
     NounExtractor ne_;
 
     void SetUp() override {
