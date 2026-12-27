@@ -1,23 +1,18 @@
 #include "docana/text_file_utility.h"
 
 #include <fstream>
+#include <iterator>
 #include <string>
 #include <vector>
 
 std::string TextFileUtility::read(const std::string& file_path) {
-    std::string text;
-
     std::ifstream file(file_path, std::ios::in);
     if (! file) {
-        return text;  // 空文字
+        return "";
     }
 
-    std::string line;
-    while (std::getline(file, line)) {
-        text += line;
-    }
-    
-    return text;
+    // 前後の行の単語がつながらないよう、改行も含めて読み込む
+    return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
 }
 
 std::vector<std::string> TextFileUtility::readLineByLine(const std::string& file_path) {

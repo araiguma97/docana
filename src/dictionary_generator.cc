@@ -32,7 +32,7 @@ bool DictionaryGenerator::generate() {
     NounExtractor ne;
     for (const auto& corpus_path : corpus_paths) {
         std::string corpus_text = TextFileUtility::read(corpus_path);
-        if (corpus_text.empty()) {
+        if (corpus_text.find_first_not_of("\r\n") == std::string::npos) {
             std::cerr << "[WARNING] Corpus file (=\"" << corpus_path << "\") is NULL." << std::endl;
             continue;
         }

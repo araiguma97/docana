@@ -6,6 +6,7 @@
 * 文書の特徴語抽出
 * 文書間の類似度計算（コサイン類似度）
 * 類似文書検索
+* 青空文庫のテキストの前処理（ルビ・注記などの除去）
 
 ## 必要なもの
 
@@ -92,6 +93,18 @@ sudo cmake --install build
     ```
 
 類似文書検索の例は [samples/sample.cc](samples/sample.cc) を参照。`samples` ディレクトリで `../build/samples/docana_sample` を実行すると試せる。
+
+### 青空文庫のテキストの前処理
+
+青空文庫のテキストには、ルビ（`《》`）や注記（`［＃］`）、底本情報などが含まれる。そのまま解析すると、「叫《さけ》びました」が「叫」と「びました」に分かれるなど、本文にない語が抽出される。`AozoraTextCleaner` を通すと、本文だけを解析できる。
+
+```cpp
+#include <docana/aozora_text_cleaner.h>
+
+std::string text = AozoraTextCleaner::clean(TextFileUtility::read("doc/hashire_merosu.txt"));
+```
+
+テキストの文字コードはUTF-8にしておくこと（青空文庫で配布されているファイルはShift_JIS）。冒頭の題名と著者名も取り除かれる。改行は、前後の行の単語がつながらないように残される。
 
 ### 辞書生成
 

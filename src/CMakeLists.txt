@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 add_library(docana STATIC
+    aozora_text_cleaner.cc
     bm25_vectorizer.cc
     bow_vectorizer.cc
     cosine_similarity_calculator.cc
