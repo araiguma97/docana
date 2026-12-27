@@ -28,6 +28,14 @@ public:
     std::vector<std::string> extractTerm(const std::string& doc_text, const size_t size);
 
     /**
+     * 文書の特徴語を、スコア付きで抽出する
+     * @param doc_text 文書のテキスト
+     * @param size     抽出する特徴語の数
+     * @return スコアの高い順の特徴語一覧。スコアの尺度はベクトル化の方式によって異なる
+     */
+    std::vector<DocumentElement> extractTermWithScore(const std::string& doc_text, const size_t size);
+
+    /**
      * 2つの文書間の類似度を計算する
      * @param doc_text1 文書1のテキスト
      * @param doc_text2 文書2のテキスト
