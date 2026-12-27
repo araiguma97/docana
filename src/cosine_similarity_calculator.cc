@@ -1,11 +1,12 @@
 #include "docana/cosine_similarity_calculator.h"
 
 #include <cmath>
+#include <stdexcept>
 #include <vector>
 
 double CosineSimilarityCalculator::calculate(const std::vector<double>& vec1, const std::vector<double>& vec2) {
     if (vec1.size() != vec2.size()) {
-        return 2;
+        throw std::invalid_argument("Vector sizes do not match");
     }
 
     double numerator   = 0;

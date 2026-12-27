@@ -1,4 +1,5 @@
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -30,13 +31,13 @@ TEST(CosineSimilarityCalculatorTest, calculate) {
     }
 }
 
-// サイズが異なるベクトルは 2 を返す（エラー値）
-TEST(CosineSimilarityCalculatorTest, MismatchedSizeReturnsTwo) {
+// サイズが異なるベクトルは例外を投げる
+TEST(CosineSimilarityCalculatorTest, MismatchedSizeThrows) {
     const std::vector<double> vec1{0.5, 0.5};
     const std::vector<double> vec2{0.5, 0.5, 0.5};
 
     CosineSimilarityCalculator csc;
-    EXPECT_DOUBLE_EQ(2.0, csc.calculate(vec1, vec2));
+    EXPECT_THROW(csc.calculate(vec1, vec2), std::invalid_argument);
 }
 
 // 空ベクトル同士は 0 を返す
