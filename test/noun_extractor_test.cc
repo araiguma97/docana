@@ -23,7 +23,6 @@ TEST(NounExtractorTest, ThrowsWhenMecabIsUnavailable) {
 
     EXPECT_THROW({
         NounExtractor ne;
-        ne.extractNoun("猫");
     }, std::runtime_error);
 
     if (old) {

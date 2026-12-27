@@ -3,25 +3,40 @@
  */
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
 
-#include <mecab.h>
+namespace MeCab {
+class Tagger;
+}
 
 /**
  * 名詞を抽出するクラス。
+ * MeCabのTaggerを使い回すため、1つのインスタンスを複数スレッドから同時に使わないこと。
  */
 class NounExtractor {
 public:
     /**
+     * @throw std::runtime_error MeCabの初期化に失敗した場合
+     */
+    NounExtractor();
+    ~NounExtractor();
+
+    NounExtractor(const NounExtractor&) = delete;
+    NounExtractor& operator=(const NounExtractor&) = delete;
+
+    /**
      * テキストから名詞を抽出する
      * @param str テキスト
      * @return 名詞一覧
-     * @throw std::runtime_error MeCabの初期化または解析に失敗した場合
+     * @throw std::runtime_error 解析に失敗した場合
      */
     std::vector<std::string> extractNoun(const std::string& str);
 
 private:
+    std::unique_ptr<MeCab::Tagger> tagger_;
+
     bool isStopWord(const std::vector<std::string>& feature_values);
 };
 

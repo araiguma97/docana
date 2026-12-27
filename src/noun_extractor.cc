@@ -9,16 +9,20 @@
 
 #include "docana/text_file_utility.h"
 
+NounExtractor::NounExtractor() : tagger_(MeCab::createTagger("")) {
+    if (!tagger_) {
+        throw std::runtime_error(std::string("Failed to initialize MeCab: ") + MeCab::getTaggerError());
+    }
+}
+
+NounExtractor::~NounExtractor() = default;
+
 std::vector<std::string> NounExtractor::extractNoun(const std::string& str) {
     std::vector<std::string> nouns;
 
-    std::unique_ptr<MeCab::Tagger> tagger(MeCab::createTagger(""));
-    if (!tagger) {
-        throw std::runtime_error(std::string("Failed to initialize MeCab: ") + MeCab::getTaggerError());
-    }
-    const MeCab::Node* node = tagger->parseToNode(str.c_str());
+    const MeCab::Node* node = tagger_->parseToNode(str.c_str());
     if (node == nullptr) {
-        throw std::runtime_error(std::string("Failed to parse text: ") + tagger->what());
+        throw std::runtime_error(std::string("Failed to parse text: ") + tagger_->what());
     }
     for (; node; node = node->next) {
         std::vector<std::string> feature_values = TextFileUtility::split(node->feature, ',');
