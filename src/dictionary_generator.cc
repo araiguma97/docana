@@ -6,11 +6,14 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <utility>
 
 #include "docana/text_file_utility.h"
 #include "docana/noun_extractor.h"
 #include "docana/vector_utility.h"
 
+DictionaryGenerator::DictionaryGenerator(std::string dict_path, std::string corpus_paths_filename)
+    : dict_path_(std::move(dict_path)), corpus_paths_filename_(std::move(corpus_paths_filename)) {}
 
 bool DictionaryGenerator::generate() {
     // コーパスのパスを読み込む
@@ -75,7 +78,9 @@ bool DictionaryGenerator::read(std::map<std::string, int>* dict) {
             continue;
         }
         try {
-            (*dict)[dict_values[0]] = std::stoi(dict_values[1]);
+            // 変換に失敗した行の空エントリを作らないよう、先に変換する
+            const int value = std::stoi(dict_values[1]);
+            (*dict)[dict_values[0]] = value;
         } catch (const std::invalid_argument&) {
             std::cerr << "[WARNING] Invalid value in dictionary: " << dict_values[1] << std::endl;
             continue;
