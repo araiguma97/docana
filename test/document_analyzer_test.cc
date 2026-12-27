@@ -47,6 +47,54 @@ TEST_P(DocumentAnalyzerTest, ExtractTermRespectsSize) {
     EXPECT_EQ(3u, da_.extractTerm("銀河と汽車と天気", 10).size());
 }
 
+TEST_P(DocumentAnalyzerTest, FindSimilarDocumentsSortsBySimilarity) {
+    da_.addDocument("無関係", "天気");
+    da_.addDocument("一部同じ", "銀河と天気");
+    da_.addDocument("同じ", "銀河と汽車");
+
+    const auto docs = da_.findSimilarDocuments("銀河と汽車", 10);
+    ASSERT_EQ(3u, docs.size());
+    EXPECT_EQ("同じ", docs[0].doc_id);
+    EXPECT_EQ("一部同じ", docs[1].doc_id);
+    EXPECT_EQ("無関係", docs[2].doc_id);
+
+    // 1組ずつ計算した類似度と一致する
+    EXPECT_DOUBLE_EQ(da_.calculateSimilarity("銀河と汽車", "銀河と汽車"), docs[0].similarity);
+    EXPECT_DOUBLE_EQ(da_.calculateSimilarity("銀河と汽車", "銀河と天気"), docs[1].similarity);
+    EXPECT_DOUBLE_EQ(0.0, docs[2].similarity);
+}
+
+TEST_P(DocumentAnalyzerTest, FindSimilarDocumentsRespectsSize) {
+    EXPECT_TRUE(da_.findSimilarDocuments("銀河", 10).empty());
+
+    da_.addDocument("a", "銀河");
+    da_.addDocument("b", "汽車");
+    EXPECT_TRUE(da_.findSimilarDocuments("銀河", 0).empty());
+
+    const auto docs = da_.findSimilarDocuments("汽車", 1);
+    ASSERT_EQ(1u, docs.size());
+    EXPECT_EQ("b", docs[0].doc_id);
+}
+
+TEST_P(DocumentAnalyzerTest, FindSimilarDocumentsOrdersTiesById) {
+    da_.addDocument("b", "銀河");
+    da_.addDocument("a", "銀河");
+
+    const auto docs = da_.findSimilarDocuments("銀河", 10);
+    ASSERT_EQ(2u, docs.size());
+    EXPECT_EQ("a", docs[0].doc_id);
+    EXPECT_EQ("b", docs[1].doc_id);
+}
+
+TEST_P(DocumentAnalyzerTest, AddDocumentOverwritesSameId) {
+    da_.addDocument("a", "汽車");
+    da_.addDocument("a", "銀河");
+
+    const auto docs = da_.findSimilarDocuments("銀河", 10);
+    ASSERT_EQ(1u, docs.size());
+    EXPECT_NEAR(1.0, docs[0].similarity, 1e-9);
+}
+
 INSTANTIATE_TEST_SUITE_P(AllVectorizers, DocumentAnalyzerTest,
     ::testing::Values(VectorizerType::Bow, VectorizerType::TfIdf, VectorizerType::Bm25));
 

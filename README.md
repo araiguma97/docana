@@ -92,7 +92,21 @@ sudo cmake --install build
     0.08578
     ```
 
-類似文書検索の例は [samples/sample.cc](samples/sample.cc) を参照。`samples` ディレクトリで `../build/samples/docana_sample` を実行すると試せる。
+### 類似文書検索
+
+検索対象の文書を `addDocument` で登録しておき、`findSimilarDocuments` で似ている順に取り出す。文書の解析は登録時の一度だけなので、同じ文書群を繰り返し検索できる。
+
+```cpp
+da.addDocument("羅生門", TextFileUtility::read("doc/rashomon.txt"));
+da.addDocument("檸檬", TextFileUtility::read("doc/lemon.txt"));
+
+// 似ている順に、最大10件を取り出す
+for (const auto& doc : da.findSimilarDocuments(text1, 10)) {
+    std::cout << doc.doc_id << " " << doc.similarity << std::endl;
+}
+```
+
+ファイルから検索する例は [samples/sample.cc](samples/sample.cc) を参照。`samples` ディレクトリで `../build/samples/docana_sample` を実行すると試せる。
 
 ### 青空文庫のテキストの前処理
 
