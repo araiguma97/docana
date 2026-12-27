@@ -56,7 +56,7 @@ void DocanaSample::printSimilarDocuments(const std::string doc_path) {
 
 void DocanaSample::generateDict() {
     DictionaryGenerator dg;
-    dg.generate();
+    dg.generate("doc", true);
 }
 
 int main() {

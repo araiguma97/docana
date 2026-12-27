@@ -14,6 +14,9 @@ add_library(docana STATIC
     vectorizer.cc
 )
 
+# dictionary_generator.cc は std::filesystem を使うため C++17 が必要（ヘッダーは C++14 でも使える）
+set_target_properties(docana PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+
 target_include_directories(docana PUBLIC
     ${PROJECT_SOURCE_DIR}/include
 )

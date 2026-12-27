@@ -130,22 +130,16 @@ std::string text = AozoraTextCleaner::clean(TextFileUtility::read("doc/hashire_m
 
 ### 辞書生成
 
-1. コーパスとして用いるテキストファイルをひとつのディレクトリに入れておく
-1. 次のコマンドで、コーパスリストファイル `corpus_paths.txt` を作成する
-
-    ```sh
-    find <corpus_dir_name> -name "*.txt" > corpus_paths.txt
-    ```
-
-1. 次のコードをコンパイルする
+1. コーパスとして用いるテキストファイル（`.txt`、UTF-8）をひとつのディレクトリに入れておく（サブディレクトリに分けてもよい）
+1. 次のコードをコンパイルする（`corpus` はコーパスのディレクトリのパス）
 
     ```cpp
     // dict_generation.cc
     #include <docana/dictionary_generator.h>
 
     int main() {
-        DictionaryGenerator dg;
-        return dg.generate() ? 0 : 1;
+        DictionaryGenerator dg("dict.csv");
+        return dg.generate("corpus") ? 0 : 1;
     }
     ```
 
@@ -153,7 +147,13 @@ std::string text = AozoraTextCleaner::clean(TextFileUtility::read("doc/hashire_m
     g++ -std=c++14 dict_generation.cc -I/usr/local/include -L/usr/local/lib -ldocana -lmecab -o dict_generation
     ```
 
-1. `corpus_paths.txt` があるディレクトリで実行すると、辞書ファイル（`dict.csv`）が生成される
+1. 実行すると、辞書ファイル（`dict.csv`）が生成される
+
+青空文庫のテキストをコーパスにする場合は、2番目の引数に `true` を渡すと、`AozoraTextCleaner` で本文だけにしてから解析する。
+
+```cpp
+dg.generate("corpus", true);
+```
 
 ### 抽出される語
 

@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <string>
@@ -22,7 +23,7 @@ protected:
 
 TEST_F(DictionaryGeneratorTest, GenerateAndRead) {
     DictionaryGenerator dg(dict_path_);
-    ASSERT_TRUE(dg.generate());
+    ASSERT_TRUE(dg.generate("corpus"));
 
     std::map<std::string, long long> dict;
     ASSERT_TRUE(dg.read(&dict));
@@ -30,9 +31,69 @@ TEST_F(DictionaryGeneratorTest, GenerateAndRead) {
     EXPECT_GT(dict["$sum_dl"], 0);
 }
 
-TEST_F(DictionaryGeneratorTest, GenerateFailsWithoutCorpusPaths) {
-    DictionaryGenerator dg(dict_path_, "nonexistent.txt");
-    EXPECT_FALSE(dg.generate());
+// コーパスを一時ディレクトリに用意する
+class GenerateDictionaryTest : public DictionaryGeneratorTest {
+protected:
+    std::filesystem::path corpus_dir_ = dict_path_ + "_corpus";
+
+    void SetUp() override {
+        std::filesystem::remove_all(corpus_dir_);
+        std::filesystem::create_directories(corpus_dir_ / "sub");
+    }
+
+    void TearDown() override {
+        std::filesystem::remove_all(corpus_dir_);
+        DictionaryGeneratorTest::TearDown();
+    }
+
+    void writeCorpus(const std::string& name, const std::string& text) {
+        std::ofstream(corpus_dir_ / name) << text;
+    }
+};
+
+// サブディレクトリの中も読み、.txt 以外は無視する
+TEST_F(GenerateDictionaryTest, ReadsOnlyTextFilesRecursively) {
+    writeCorpus("a.txt", "猫");
+    writeCorpus("sub/b.txt", "猫と犬");
+    writeCorpus("c.csv", "鳥");
+
+    DictionaryGenerator dg(dict_path_);
+    std::map<std::string, long long> dict;
+    ASSERT_TRUE(dg.generate(corpus_dir_.string()));
+    ASSERT_TRUE(dg.read(&dict));
+    const std::map<std::string, long long> expected{{"$corpus_num", 2}, {"$sum_dl", 3}, {"犬", 1}, {"猫", 2}};
+    EXPECT_EQ(expected, dict);
+}
+
+// 前処理を指定したときだけ、ルビが取り除かれる
+TEST_F(GenerateDictionaryTest, CleansAozoraTextOnlyWhenRequested) {
+    writeCorpus("a.txt", "猫《ねこ》と犬");
+
+    DictionaryGenerator dg(dict_path_);
+    std::map<std::string, long long> raw;
+    ASSERT_TRUE(dg.generate(corpus_dir_.string()));
+    ASSERT_TRUE(dg.read(&raw));
+    EXPECT_EQ(1u, raw.count("ねこ"));
+
+    std::map<std::string, long long> cleaned;
+    ASSERT_TRUE(dg.generate(corpus_dir_.string(), true));
+    ASSERT_TRUE(dg.read(&cleaned));
+    const std::map<std::string, long long> expected{{"$corpus_num", 1}, {"$sum_dl", 2}, {"犬", 1}, {"猫", 1}};
+    EXPECT_EQ(expected, cleaned);
+}
+
+// 失敗したときは、既存の辞書を上書きしない
+TEST_F(GenerateDictionaryTest, FailsWithoutTextFiles) {
+    std::ofstream(dict_path_) << "鳥,3\n";
+
+    DictionaryGenerator dg(dict_path_);
+    EXPECT_FALSE(dg.generate(corpus_dir_.string()));
+    EXPECT_FALSE(dg.generate((corpus_dir_ / "nonexistent").string()));
+
+    std::map<std::string, long long> dict;
+    ASSERT_TRUE(dg.read(&dict));
+    const std::map<std::string, long long> expected{{"鳥", 3}};
+    EXPECT_EQ(expected, dict);
 }
 
 // 不正な値と範囲外の値の行だけを読み飛ばす
