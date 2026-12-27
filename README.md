@@ -92,6 +92,14 @@ sudo cmake --install build
     0.08578
     ```
 
+特徴語のスコアも必要な場合は、`extractTermWithScore` を使う。スコアの尺度はベクトル化の方式によって異なるため、方式の違うスコア同士は比べられない。
+
+```cpp
+for (const auto& element : da.extractTermWithScore(text1, 10)) {
+    std::cout << element.term << " " << element.score << std::endl;
+}
+```
+
 ### 類似文書検索
 
 検索対象の文書を `addDocument` で登録しておき、`findSimilarDocuments` で似ている順に取り出す。文書の解析は登録時の一度だけなので、同じ文書群を繰り返し検索できる。

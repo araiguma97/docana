@@ -22,6 +22,10 @@ double calculateVectorSimilarity(const std::vector<DocumentElement>& vec1, const
 }  // namespace
 
 std::vector<std::string> DocumentAnalyzer::extractTerm(const std::string& doc_text, const size_t size) {
+    return VectorUtility::toTerms(extractTermWithScore(doc_text, size), size);
+}
+
+std::vector<DocumentElement> DocumentAnalyzer::extractTermWithScore(const std::string& doc_text, const size_t size) {
     if (doc_text.empty()) {
         std::cerr << "[ERROR] Document text is empty." << std::endl;
         return {};
@@ -32,7 +36,11 @@ std::vector<std::string> DocumentAnalyzer::extractTerm(const std::string& doc_te
         return lhs.score > rhs.score;
     });
 
-    return VectorUtility::toTerms(vec, size);
+    if (vec.size() > size) {
+        vec.erase(vec.begin() + size, vec.end());
+    }
+
+    return vec;
 }
 
 double DocumentAnalyzer::calculateSimilarity(const std::string& doc_text1, const std::string& doc_text2) {

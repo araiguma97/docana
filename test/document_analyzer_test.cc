@@ -47,6 +47,36 @@ TEST_P(DocumentAnalyzerTest, ExtractTermRespectsSize) {
     EXPECT_EQ(3u, da_.extractTerm("銀河と汽車と天気", 10).size());
 }
 
+// 語と順番は extractTerm と同じで、スコアはベクトル化した値と一致する
+TEST_P(DocumentAnalyzerTest, ExtractTermWithScoreMatchesExtractTerm) {
+    const std::string text = "銀河と銀河と汽車と天気";
+    const auto elements = da_.extractTermWithScore(text, 10);
+    const auto terms = da_.extractTerm(text, 10);
+    ASSERT_EQ(3u, elements.size());
+    ASSERT_EQ(3u, terms.size());
+
+    std::map<std::string, double> expected_scores;
+    for (const auto& element : VectorizerFactory::create(GetParam(), dict_, ne_)->vectorize(text)) {
+        expected_scores[element.term] = element.score;
+    }
+    for (size_t i = 0; i < elements.size(); i++) {
+        EXPECT_EQ(terms[i], elements[i].term);
+        EXPECT_DOUBLE_EQ(expected_scores[elements[i].term], elements[i].score);
+        if (i > 0) {
+            EXPECT_GE(elements[i - 1].score, elements[i].score);
+        }
+    }
+}
+
+TEST_P(DocumentAnalyzerTest, ExtractTermWithScoreRespectsSize) {
+    EXPECT_TRUE(da_.extractTermWithScore("", 10).empty());
+    EXPECT_TRUE(da_.extractTermWithScore("銀河と汽車", 0).empty());
+
+    const auto elements = da_.extractTermWithScore("銀河と銀河と汽車", 1);
+    ASSERT_EQ(1u, elements.size());
+    EXPECT_EQ("銀河", elements[0].term);
+}
+
 TEST_P(DocumentAnalyzerTest, FindSimilarDocumentsSortsBySimilarity) {
     da_.addDocument("無関係", "天気");
     da_.addDocument("一部同じ", "銀河と天気");
