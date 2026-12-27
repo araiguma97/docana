@@ -120,6 +120,21 @@ sudo cmake --install build
 
 1. `corpus_paths.txt` があるディレクトリで実行すると、辞書ファイル（`dict.csv`）が生成される
 
+### 固有名詞や未知語を含める
+
+既定では、固有名詞（地名・人名など）と、MeCabの辞書にない語（新しい英単語など）は抽出されない。含める場合は `NounExtractorOptions` を指定する。
+
+```cpp
+NounExtractorOptions options;
+options.include_proper_nouns  = true;
+options.include_unknown_words = true;
+
+DictionaryGenerator dg("./dict.csv", "./corpus_paths.txt", options);  // 辞書生成
+NounExtractor noun_extractor(options);                                // 文書の解析
+```
+
+辞書にない語は「珍しい語」とみなされてスコアが高くなるため、辞書も同じ設定で生成し直すこと。
+
 ## テスト
 
 ```sh
