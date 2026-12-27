@@ -20,7 +20,7 @@ enum class VectorizerType {
 class VectorizerFactory {
 public:
     static std::unique_ptr<Vectorizer> create(VectorizerType type,
-                                              const std::map<std::string, int>& dict,
+                                              const std::map<std::string, long long>& dict,
                                               NounExtractor& noun_extractor) {
         switch (type) {
         case VectorizerType::Bow:

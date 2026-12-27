@@ -31,7 +31,7 @@ public:
      * @param [out] dict 辞書
      * @return true(成功)/false(失敗)
      */
-    bool read(std::map<std::string, int>* dict);
+    bool read(std::map<std::string, long long>* dict);
 
 private:
     std::string dict_path_;

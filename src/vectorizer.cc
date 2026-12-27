@@ -7,7 +7,7 @@
 #include "docana/document_element.h"
 #include "docana/vector_utility.h"
 
-Vectorizer::Vectorizer(const std::map<std::string, int>& dict, NounExtractor& noun_extractor)
+Vectorizer::Vectorizer(const std::map<std::string, long long>& dict, NounExtractor& noun_extractor)
     : dict_(dict), noun_extractor_(noun_extractor) {}
 
 std::vector<DocumentElement> Vectorizer::vectorize(const std::string& doc_text) {
