@@ -1,5 +1,7 @@
 #include "docana/noun_extractor.h"
 
+#include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -10,15 +12,20 @@
 std::vector<std::string> NounExtractor::extractNoun(const std::string& str) {
     std::vector<std::string> nouns;
 
-    MeCab::Tagger* tagger = MeCab::createTagger("");
+    std::unique_ptr<MeCab::Tagger> tagger(MeCab::createTagger(""));
+    if (!tagger) {
+        throw std::runtime_error(std::string("Failed to initialize MeCab: ") + MeCab::getTaggerError());
+    }
     const MeCab::Node* node = tagger->parseToNode(str.c_str());
+    if (node == nullptr) {
+        throw std::runtime_error(std::string("Failed to parse text: ") + tagger->what());
+    }
     for (; node; node = node->next) {
         std::vector<std::string> feature_values = TextFileUtility::split(node->feature, ',');
         if (! isStopWord(feature_values)) {
             nouns.push_back(feature_values[6]);
         }
     }
-    delete tagger;
 
     return nouns;
 }    

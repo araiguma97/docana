@@ -2,8 +2,8 @@
 
 ## 特徴
 
-* 文書のベクトル化（Bug of Words, tf-idf, Okapi BM25）
-* 文書の特徴後抽出
+* 文書のベクトル化（Bag of Words, tf-idf, Okapi BM25）
+* 文書の特徴語抽出
 * 文書間の類似度計算（コサイン類似度）
 * 類似文書検索
 
@@ -12,81 +12,116 @@
 * g++
 * CMake
 * [MeCab](https://taku910.github.io/mecab/)
+* [GoogleTest](https://github.com/google/googletest)（テストのビルドに必要）
+
+Ubuntuの場合:
+
+```sh
+sudo apt-get install g++ cmake mecab libmecab-dev mecab-ipadic-utf8 libgtest-dev
+```
 
 ## インストール
 
 ```sh
 git clone https://github.com/araiguma97/docana.git
-cd docana/docana
-mkdir build
-cd build
-cmake ..
-make
-make install
+cd docana
+cmake -S . -B build
+cmake --build build
+sudo cmake --install build
 ```
 
 ## 使い方
 
-### 文書の特徴後抽出
+### 文書の特徴語抽出と類似度計算
 
 1. 次のコードをコンパイルする
 
-    ```C++
-    // sample.cc
+    ```cpp
+    // example.cc
     #include <iostream>
-    #include <docana/term_extractor.h>
+    #include <map>
+    #include <string>
+    #include <utility>
+
+    #include <docana/dictionary_generator.h>
+    #include <docana/document_analyzer.h>
+    #include <docana/noun_extractor.h>
+    #include <docana/text_file_utility.h>
+    #include <docana/vectorizer_factory.h>
 
     int main() {
-        std::vector<std::string> terms;
+        // 辞書（./dict.csv）を読み込む
+        std::map<std::string, int> dict;
+        DictionaryGenerator dg;
+        if (!dg.read(&dict)) {
+            return 1;
+        }
 
-        // Extraction 10 terms from "hashire_merosu.txt"
-        TermExtractor te;
-        te.extract("hashire_merosu.txt", 10, &terms);
+        // noun_extractorは、DocumentAnalyzerより長く生存させること
+        NounExtractor noun_extractor;
+        DocumentAnalyzer da(VectorizerFactory::create(VectorizerType::Bm25, dict, noun_extractor));
 
-        // Show terms
-        for (auto term : terms) {
+        std::string text1 = TextFileUtility::read("doc/hashire_merosu.txt");
+        std::string text2 = TextFileUtility::read("doc/rashomon.txt");
+
+        // 特徴語を10語抽出する
+        for (const auto& term : da.extractTerm(text1, 10)) {
             std::cout << term << " ";
         }
         std::cout << std::endl;
+
+        // コサイン類似度を計算する
+        std::cout << da.calculateSimilarity(text1, text2) << std::endl;
     }
     ```
 
     ```sh
-    g++ sample.cc -I/usr/local/include -L/usr/local/lib -ldocana -lmecab
+    g++ -std=c++14 example.cc -I/usr/local/include -L/usr/local/lib -ldocana -lmecab -o example
     ```
 
-1. 辞書ファイル（docana/dict.csv）を実行ファイルがあるディレクトリにコピーする
-1. 実行すると、文書の特徴語が表示される
+1. `samples` ディレクトリ（`dict.csv` と `doc/` がある場所）で実行する
 
     ```sh
-    王 濁流 信実 暴君 友 王城 身代り 結婚式 磔 群衆
+    cd samples
+    ../example
     ```
+
+    ```text
+    牧人 信実 王城 濁流 邪智 暴君 磔 刑場 花婿 身代り
+    0.0417838
+    ```
+
+類似文書検索の例は [samples/sample.cc](samples/sample.cc) を参照。`samples` ディレクトリで `../build/samples/docana_sample` を実行すると試せる。
 
 ### 辞書生成
 
 1. コーパスとして用いるテキストファイルをひとつのディレクトリに入れておく
-1. 次のコマンドで、コーパスリストファイルを作成する
+1. 次のコマンドで、コーパスリストファイル `corpus_paths.txt` を作成する
 
     ```sh
-    find <corpus_dir_name> -name "*.txt" > corpus_list.txt
+    find <corpus_dir_name> -name "*.txt" > corpus_paths.txt
     ```
 
 1. 次のコードをコンパイルする
 
     ```cpp
-    // dict_generationcc
+    // dict_generation.cc
     #include <docana/dictionary_generator.h>
 
     int main() {
         DictionaryGenerator dg;
-        dg.generate();
+        return dg.generate() ? 0 : 1;
     }
     ```
 
     ```sh
-    g++ dict_generation.cc -I/usr/local/include -L/usr/local/lib -ldocana -lmecab
+    g++ -std=c++14 dict_generation.cc -I/usr/local/include -L/usr/local/lib -ldocana -lmecab -o dict_generation
     ```
 
-1. コーパスを入れておいたディレクトリとコーパスリストファイルを実行ファイルがあるディレクトリにコピーする
+1. `corpus_paths.txt` があるディレクトリで実行すると、辞書ファイル（`dict.csv`）が生成される
 
-1. 実行すると、辞書ファイル（dict.csv）が生成される
+## テスト
+
+```sh
+ctest --test-dir build --output-on-failure
+```
