@@ -13,6 +13,7 @@ class Tagger;
 
 /**
  * 名詞を抽出するクラス。
+ * 固有名詞（地名・人名など）と、MeCabの辞書にない語（新しい英単語など）も対象とする。
  * MeCabのTaggerを使い回すため、1つのインスタンスを複数スレッドから同時に使わないこと。
  */
 class NounExtractor {
@@ -37,6 +38,6 @@ public:
 private:
     std::unique_ptr<MeCab::Tagger> tagger_;
 
-    bool isStopWord(const std::vector<std::string>& feature_values);
+    bool isTargetNoun(const std::vector<std::string>& feature_values) const;
 };
 
