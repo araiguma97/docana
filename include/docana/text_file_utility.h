@@ -12,7 +12,7 @@
 class TextFileUtility {
 public:
     /**
-     * テキストファイルを読み込む
+     * テキストファイルを、改行も含めてそのまま読み込む
      * @param file_path ファイルのパス
      * @retrun ファイルのテキスト
      */

@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "docana/aozora_text_cleaner.h"
 #include "docana/document_analyzer.h"
 #include "docana/dictionary_generator.h"
 #include "docana/noun_extractor.h"
@@ -25,7 +26,7 @@ void DocanaSample::printTerm(const std::string doc_path) {
     auto vectorizer = VectorizerFactory::create(VectorizerType::Bm25, dict, ne);
     DocumentAnalyzer da(std::move(vectorizer));
 
-    std::string doc_text = TextFileUtility::read(doc_path);
+    std::string doc_text = AozoraTextCleaner::clean(TextFileUtility::read(doc_path));
     std::vector<std::string> terms = da.extractTerm(doc_text, 10);
 
     for (const auto& term : terms) {
@@ -41,12 +42,12 @@ void DocanaSample::printSimilarDocuments(const std::string doc_path) {
     auto vectorizer = VectorizerFactory::create(VectorizerType::Bm25, dict, ne);
     DocumentAnalyzer da(std::move(vectorizer));
 
-    std::string doc_text = TextFileUtility::read(doc_path);
+    std::string doc_text = AozoraTextCleaner::clean(TextFileUtility::read(doc_path));
 
     std::vector<std::pair<double, std::string>> scores;
     for (const auto& entry : std::filesystem::directory_iterator("doc")) {
         std::string target_path = entry.path().string();
-        std::string target_text = TextFileUtility::read(target_path);
+        std::string target_text = AozoraTextCleaner::clean(TextFileUtility::read(target_path));
         double score = da.calculateSimilarity(doc_text, target_text);
         scores.emplace_back(score, target_path);
     }
