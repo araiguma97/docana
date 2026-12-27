@@ -16,10 +16,26 @@
 #include "docana/noun_extractor.h"
 #include "docana/vector_utility.h"
 
+namespace {
+
+// テキストの形式に応じた前処理をする
+std::string cleanText(const std::string& text, TextFormat text_format) {
+    switch (text_format) {
+    case TextFormat::Plain:
+        return text;
+    case TextFormat::Aozora:
+        return AozoraTextCleaner::clean(text);
+    default:
+        throw std::invalid_argument("Unknown TextFormat");
+    }
+}
+
+}  // namespace
+
 DictionaryGenerator::DictionaryGenerator(std::string dict_path)
     : dict_path_(std::move(dict_path)) {}
 
-bool DictionaryGenerator::generate(const std::string& corpus_dir, bool clean_aozora_text) {
+bool DictionaryGenerator::generate(const std::string& corpus_dir, TextFormat text_format) {
     namespace fs = std::filesystem;
 
     std::cout << "Searching corpus directory..." << std::endl;
@@ -51,10 +67,7 @@ bool DictionaryGenerator::generate(const std::string& corpus_dir, bool clean_aoz
     long long sum_dl = 0;
     NounExtractor ne;
     for (const auto& corpus_path : corpus_paths) {
-        std::string corpus_text = TextFileUtility::read(corpus_path);
-        if (clean_aozora_text) {
-            corpus_text = AozoraTextCleaner::clean(corpus_text);
-        }
+        std::string corpus_text = cleanText(TextFileUtility::read(corpus_path), text_format);
         if (corpus_text.find_first_not_of("\r\n") == std::string::npos) {
             std::cerr << "[WARNING] Corpus file (=\"" << corpus_path << "\") is NULL." << std::endl;
             continue;

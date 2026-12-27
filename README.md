@@ -149,10 +149,10 @@ std::string text = AozoraTextCleaner::clean(TextFileUtility::read("doc/hashire_m
 
 1. 実行すると、辞書ファイル（`dict.csv`）が生成される
 
-青空文庫のテキストをコーパスにする場合は、2番目の引数に `true` を渡すと、`AozoraTextCleaner` で本文だけにしてから解析する。
+青空文庫のテキストをコーパスにする場合は、2番目の引数に `TextFormat::Aozora` を渡すと、`AozoraTextCleaner` で本文だけにしてから解析する。
 
 ```cpp
-dg.generate("corpus", true);
+dg.generate("corpus", TextFormat::Aozora);
 ```
 
 ### 抽出される語

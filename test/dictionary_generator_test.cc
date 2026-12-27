@@ -65,7 +65,7 @@ TEST_F(GenerateDictionaryTest, ReadsOnlyTextFilesRecursively) {
     EXPECT_EQ(expected, dict);
 }
 
-// 前処理を指定したときだけ、ルビが取り除かれる
+// 青空文庫の形式を指定したときだけ、ルビが取り除かれる
 TEST_F(GenerateDictionaryTest, CleansAozoraTextOnlyWhenRequested) {
     writeCorpus("a.txt", "猫《ねこ》と犬");
 
@@ -76,7 +76,7 @@ TEST_F(GenerateDictionaryTest, CleansAozoraTextOnlyWhenRequested) {
     EXPECT_EQ(1u, raw.count("ねこ"));
 
     std::map<std::string, long long> cleaned;
-    ASSERT_TRUE(dg.generate(corpus_dir_.string(), true));
+    ASSERT_TRUE(dg.generate(corpus_dir_.string(), TextFormat::Aozora));
     ASSERT_TRUE(dg.read(&cleaned));
     const std::map<std::string, long long> expected{{"$corpus_num", 1}, {"$sum_dl", 2}, {"犬", 1}, {"猫", 1}};
     EXPECT_EQ(expected, cleaned);
