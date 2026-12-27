@@ -1,29 +1,65 @@
 #include "docana/dictionary_generator.h"
 
+#include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <vector>
 #include <map>
 #include <utility>
 
+#include "docana/aozora_text_cleaner.h"
 #include "docana/text_file_utility.h"
 #include "docana/noun_extractor.h"
 #include "docana/vector_utility.h"
 
-DictionaryGenerator::DictionaryGenerator(std::string dict_path, std::string corpus_paths_filename)
-    : dict_path_(std::move(dict_path)), corpus_paths_filename_(std::move(corpus_paths_filename)) {}
+namespace {
 
-bool DictionaryGenerator::generate() {
-    // コーパスのパスを読み込む
-    std::cout << "Reading corpus paths..." << std::endl;
-    std::vector<std::string> corpus_paths = TextFileUtility::readLineByLine(corpus_paths_filename_);
-    if (corpus_paths.empty()) {
-        std::cerr << "[ERROR] Corpus paths file (=\"" << corpus_paths_filename_ << "\") is NULL." << std::endl;    
+// テキストの形式に応じた前処理をする
+std::string cleanText(const std::string& text, TextFormat text_format) {
+    switch (text_format) {
+    case TextFormat::Plain:
+        return text;
+    case TextFormat::Aozora:
+        return AozoraTextCleaner::clean(text);
+    default:
+        throw std::invalid_argument("Unknown TextFormat");
+    }
+}
+
+}  // namespace
+
+DictionaryGenerator::DictionaryGenerator(std::string dict_path)
+    : dict_path_(std::move(dict_path)) {}
+
+bool DictionaryGenerator::generate(const std::string& corpus_dir, TextFormat text_format) {
+    namespace fs = std::filesystem;
+
+    std::cout << "Searching corpus directory..." << std::endl;
+    std::vector<std::string> corpus_paths;
+    std::error_code ec;
+    fs::recursive_directory_iterator it(corpus_dir, ec);
+    while (!ec && it != fs::recursive_directory_iterator()) {
+        std::error_code file_ec;
+        if (it->path().extension() == ".txt" && it->is_regular_file(file_ec)) {
+            corpus_paths.push_back(it->path().string());
+        }
+        it.increment(ec);
+    }
+    if (ec) {
+        std::cerr << "[ERROR] Cannot read corpus directory (=\"" << corpus_dir << "\"): " << ec.message() << std::endl;
         return false;
     }
-    
+    if (corpus_paths.empty()) {
+        std::cerr << "[ERROR] No text files (.txt) in corpus directory (=\"" << corpus_dir << "\")." << std::endl;
+        return false;
+    }
+    // 走査順は環境によって異なるため、処理順を揃える
+    std::sort(corpus_paths.begin(), corpus_paths.end());
+
     // コーパスを1ファイルずつ読み込み・変換
     std::cout << "Converting corpus to dictionary..." << std::endl;
     std::map<std::string, long long> dict;
@@ -31,7 +67,7 @@ bool DictionaryGenerator::generate() {
     long long sum_dl = 0;
     NounExtractor ne;
     for (const auto& corpus_path : corpus_paths) {
-        std::string corpus_text = TextFileUtility::read(corpus_path);
+        std::string corpus_text = cleanText(TextFileUtility::read(corpus_path), text_format);
         if (corpus_text.find_first_not_of("\r\n") == std::string::npos) {
             std::cerr << "[WARNING] Corpus file (=\"" << corpus_path << "\") is NULL." << std::endl;
             continue;
